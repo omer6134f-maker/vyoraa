@@ -1,119 +1,132 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="tr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#09090f" />
-  <title>VYORA — Paylaş, keşfet, bağlan</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VYORA - SMM Panel</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root{color-scheme:dark;--bg:#09090f;--panel:#141420;--line:#29293a;--muted:#a6a6ba;--accent:#a78bfa}
-    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#21183d 0,#09090f 42%);color:#f7f5ff;font:16px system-ui,-apple-system,sans-serif}
-    .wrap{max-width:720px;margin:auto;padding:22px 16px 60px}.brand{font-size:34px;font-weight:900;letter-spacing:3px;background:linear-gradient(90deg,#fff,#b9a0ff);color:transparent;background-clip:text}
-    .tag{color:var(--muted);margin-top:-5px;font-size:13px}.panel{background:#141420eF;border:1px solid var(--line);border-radius:18px;padding:16px;margin:18px 0;box-shadow:0 12px 40px #0003}
-    h2{font-size:18px;margin:0 0 12px}.row{display:flex;gap:9px;flex-wrap:wrap}.row>*{flex:1}
-    input,textarea{width:100%;background:#0c0c14;border:1px solid #343449;border-radius:12px;color:white;padding:12px;font:inherit;margin:5px 0}
-    textarea{min-height:85px;resize:vertical}button{border:0;border-radius:12px;padding:11px 15px;background:var(--accent);color:#160d2d;font-weight:800;font-size:14px;margin:5px 4px 5px 0}
-    button.secondary{background:#29283a;color:#eee}button:disabled{opacity:.5}small,.muted{color:var(--muted)}.hidden{display:none!important}
-    .post{border-top:1px solid var(--line);padding:15px 0}.post:first-child{border:0}.posthead{display:flex;justify-content:space-between;gap:10px}.name{font-weight:800}.date{font-size:12px;color:var(--muted)}.post p{white-space:pre-wrap;overflow-wrap:anywhere}
-    #status{padding:10px 12px;border-radius:10px;background:#211b32;color:#ddd;margin-top:12px;font-size:13px}
-    footer{text-align:center;color:#77778d;font-size:12px;margin-top:30px}
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #080b14;
+      color: white;
+      font-family: Arial, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .container {
+      width: 100%;
+      max-width: 410px;
+      background: #111827;
+      border: 1px solid #273449;
+      border-radius: 20px;
+      padding: 30px 24px;
+      text-align: center;
+    }
+    .logo { font-size: 36px; font-weight: 900; letter-spacing: 5px; }
+    .subtitle { color: #9ca3af; margin: 10px 0 25px; }
+    input {
+      width: 100%;
+      padding: 15px;
+      margin: 8px 0;
+      border: 1px solid #374151;
+      border-radius: 10px;
+      background: #0b1220;
+      color: white;
+      font-size: 15px;
+    }
+    button {
+      width: 100%;
+      padding: 15px;
+      margin-top: 12px;
+      border: 0;
+      border-radius: 10px;
+      background: #7657ff;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+    }
+    .secondary { background: #263248; }
+    .message { color: #c4b5fd; font-size: 14px; margin-top: 15px; }
+    .hidden { display: none; }
+    .service {
+      padding: 18px;
+      margin-top: 12px;
+      background: #1e293b;
+      border-radius: 12px;
+      text-align: left;
+    }
   </style>
 </head>
 <body>
-<div class="wrap">
-  <header><div class="brand">VYORA</div><div class="tag">Paylaş. Keşfet. Bağlan.</div></header>
-  <div id="setup" class="panel">
-    <h2>VYORA bağlantısı</h2>
-    <p class="muted">Önce Supabase proje bilgilerini ekle. Bunları Supabase → Project Settings → API bölümünde bulabilirsin.</p>
-    <input id="supabaseUrl" placeholder="Project URL (https://....supabase.co)" />
-    <input id="supabaseKey" placeholder="Publishable / anon key" />
-    <button id="connectBtn">Bağlan</button>
-    <small>Gizli service_role anahtarını buraya asla yazma.</small>
+  <div class="container">
+    <div class="logo">VYORA</div>
+    <div class="subtitle">Sosyal Medya Hizmet Paneli</div>
+
+    <div id="auth">
+      <h2>Hesabına Giriş Yap</h2>
+      <input id="email" type="email" placeholder="E-posta adresin">
+      <input id="password" type="password" placeholder="Şifren">
+      <button onclick="login()">Giriş Yap</button>
+      <button class="secondary" onclick="register()">Hesap Oluştur</button>
+      <div id="message" class="message"></div>
+    </div>
+
+    <div id="dashboard" class="hidden">
+      <h2>Hoş Geldin!</h2>
+      <p>VYORA paneline başarıyla giriş yaptın.</p>
+      <div class="service">📸 Instagram Hizmetleri</div>
+      <div class="service">🎵 TikTok Hizmetleri</div>
+      <div class="service">▶️ YouTube Hizmetleri</div>
+      <p class="message">Hizmet siparişi ve bakiye yükleme henüz aktif değil.</p>
+      <button class="secondary" onclick="logout()">Çıkış Yap</button>
+    </div>
   </div>
 
-  <section id="auth" class="panel hidden">
-    <h2>VYORA'ya katıl</h2>
-    <input id="email" type="email" autocomplete="email" placeholder="E-posta adresin" />
-    <input id="password" type="password" autocomplete="current-password" placeholder="Şifre (en az 6 karakter)" />
-    <div class="row"><button id="signup">Hesap oluştur</button><button class="secondary" id="login">Giriş yap</button></div>
-    <div id="authNote" class="muted"></div>
-  </section>
-
-  <section id="app" class="hidden">
-    <div class="panel">
-      <div class="posthead"><div><strong id="who"></strong><div class="muted">VYORA topluluğuna hoş geldin.</div></div><button class="secondary" id="logout">Çıkış</button></div>
-    </div>
-    <div class="panel">
-      <h2>Bir şey paylaş</h2>
-      <textarea id="postText" maxlength="1000" placeholder="Aklından geçenleri yaz..."></textarea>
-      <button id="publish">Paylaş</button>
-    </div>
-    <div class="panel"><h2>Akış</h2><div id="feed" class="muted">Gönderiler yükleniyor...</div></div>
-  </section>
-  <div id="status" role="status">Kurulum için Supabase bağlantı bilgilerini gir.</div>
-  <footer>VYORA • İlk sürüm</footer>
-</div>
 <script>
-(() => {
-  const $ = id => document.getElementById(id);
-  let client = null, currentUser = null;
-  const say = msg => $('status').textContent = msg;
-  const savedUrl = localStorage.getItem('vyora_url') || '';
-  const savedKey = localStorage.getItem('vyora_key') || '';
-  $('supabaseUrl').value = savedUrl; $('supabaseKey').value = savedKey;
+const SUPABASE_URL = "https://umfojzbymtcxjyfvrnqv.supabase.co";
+const SUPABASE_KEY = "sb_publishable_rzKQwGvl2McyUXjed7JGdg_PSOK_zpf";
 
-  function connect() {
-    const url = $('supabaseUrl').value.trim(), key = $('supabaseKey').value.trim();
-    if (!url.startsWith('https://') || !key) return say('Project URL ve publishable/anon key gerekli.');
-    try {
-      client = window.supabase.createClient(url, key);
-      localStorage.setItem('vyora_url', url); localStorage.setItem('vyora_key', key);
-      $('setup').classList.add('hidden'); $('auth').classList.remove('hidden');
-      say('Bağlantı hazır. Hesap oluşturabilir veya giriş yapabilirsin.');
-      client.auth.getSession().then(({data}) => { if(data.session) enter(data.session.user); });
-      client.auth.onAuthStateChange((_event, session) => {
-        if (session) enter(session.user);
-        else { currentUser=null; $('app').classList.add('hidden'); $('auth').classList.remove('hidden'); }
-      });
-    } catch(e) { say('Bağlantı kurulamadı: ' + e.message); }
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+async function login() {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const { data, error } = await db.auth.signInWithPassword({email, password});
+  if (error) {
+    document.getElementById("message").textContent = error.message;
+    return;
   }
-  function enter(user) {
-    currentUser = user; $('auth').classList.add('hidden'); $('app').classList.remove('hidden');
-    $('who').textContent = user.email; loadFeed();
-  }
-  $('connectBtn').onclick = connect;
-  $('signup').onclick = async () => {
-    const {data,error} = await client.auth.signUp({email:$('email').value.trim(),password:$('password').value});
-    $('authNote').textContent = error ? error.message : (data.session ? 'Hesabın hazır!' : 'E-postana doğrulama bağlantısı gönderdik. E-postanı kontrol et.');
-  };
-  $('login').onclick = async () => {
-    const {error} = await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
-    $('authNote').textContent = error ? error.message : 'Giriş yapılıyor...';
-  };
-  $('logout').onclick = async () => { await client.auth.signOut(); };
-  $('publish').onclick = async () => {
-    const content = $('postText').value.trim(); if(!content) return say('Önce bir şeyler yaz.');
-    const {error} = await client.from('posts').insert({user_id:currentUser.id,content});
-    if(error) return say('Gönderi eklenemedi: ' + error.message);
-    $('postText').value=''; say('Gönderin paylaşıldı!'); loadFeed();
-  };
-  async function loadFeed() {
-    $('feed').textContent='Gönderiler yükleniyor...';
-    const {data,error} = await client.from('posts').select('id,user_id,content,created_at').order('created_at',{ascending:false}).limit(50);
-    if(error) { $('feed').textContent='Veriler alınamadı. SQL kurulumunu kontrol et: '+error.message; return; }
-    if(!data.length) { $('feed').textContent='Henüz gönderi yok. İlk paylaşımı sen yap!'; return; }
-    $('feed').innerHTML='';
-    data.forEach(post => {
-      const el=document.createElement('article'); el.className='post';
-      const head=document.createElement('div'); head.className='posthead';
-      const author=document.createElement('span'); author.className='name'; author.textContent=post.user_id===currentUser.id?'Sen':'VYORA üyesi';
-      const date=document.createElement('span'); date.className='date'; date.textContent=new Date(post.created_at).toLocaleString('tr-TR');
-      const p=document.createElement('p'); p.textContent=post.content;
-      head.append(author,date); el.append(head,p); $('feed').append(el);
-    });
-  }
-})();
+  showDashboard();
+}
+
+async function register() {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const { data, error } = await db.auth.signUp({email, password});
+  document.getElementById("message").textContent =
+    error ? error.message : "Kayıt başarılı! E-postanı kontrol et.";
+}
+
+async function logout() {
+  await db.auth.signOut();
+  document.getElementById("dashboard").classList.add("hidden");
+  document.getElementById("auth").classList.remove("hidden");
+}
+
+function showDashboard() {
+  document.getElementById("auth").classList.add("hidden");
+  document.getElementById("dashboard").classList.remove("hidden");
+}
+
+db.auth.getSession().then(({data}) => {
+  if (data.session) showDashboard();
+});
 </script>
 </body>
 </html>
