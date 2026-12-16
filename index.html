@@ -180,7 +180,9 @@ let vyoraBankRecord = null;
 
 async function loadVyoraBank() {
   const section = document.getElementById("vyoraBank");
-  if (!section || !window.supabase) return;
+  if (!section || typeof db === "undefined") return;
+
+  section.style.display = "block";
 
   const { data, error } = await db
     .from("payment_settings")
@@ -194,12 +196,13 @@ async function loadVyoraBank() {
   }
 
   vyoraBankRecord = data;
-  section.style.display = "block";
 
   document.getElementById("bankName").textContent =
     "Banka: " + (data?.bank_name || "Garanti BBVA");
+
   document.getElementById("bankHolder").textContent =
     data?.account_holder || "Yönetici tarafından eklenecek";
+
   document.getElementById("bankIban").textContent =
     data?.iban || "Henüz eklenmedi";
 
@@ -208,19 +211,6 @@ async function loadVyoraBank() {
     document.getElementById("editBankHolder").value = data.account_holder || "";
     document.getElementById("editBankIban").value = data.iban || "";
   }
-
-  const { data: userData } = await db.auth.getUser();
-  if (userData?.user) {
-    const { data: profile } = await db
-      .from("profiles")
-      .select("role")
-      .eq("user_id", userData.user.id)
-      .maybeSingle();
-
-    if (profile?.role === "admin") {
-      document.getElementById("bankAdmin").style.display = "block";
-    }
-  }
 }
 
 async function saveVyoraBank() {
@@ -228,48 +218,44 @@ async function saveVyoraBank() {
   message.textContent = "Kaydediliyor...";
 
   const { data: userData } = await db.auth.getUser();
+
   if (!userData?.user) {
     message.textContent = "Önce giriş yapmalısın.";
     return;
   }
 
-  const { data: profile } = await db
+  const { data: profile, error: profileError } = await db
     .from("profiles")
     .select("role")
     .eq("user_id", userData.user.id)
     .maybeSingle();
 
-  if (profile?.role !== "admin") {
+  if (profileError || profile?.role !== "admin") {
     message.textContent = "Bu işlem için yönetici yetkisi gerekli.";
     return;
   }
 
-  if (!vyoraBankRecord) {
+  if (!vyoraBankRecord?.id) {
     message.textContent = "Banka kaydı bulunamadı.";
     return;
   }
 
-  const { data, error } = await db
+  const { error } = await db
     .from("payment_settings")
     .update({
       bank_name: document.getElementById("editBankName").value.trim(),
       account_holder: document.getElementById("editBankHolder").value.trim(),
       iban: document.getElementById("editBankIban").value.trim()
     })
-    .eq("id", vyoraBankRecord.id)
-    .select("id, bank_name, account_holder, iban")
-    .single();
+    .eq("id", vyoraBankRecord.id);
 
   if (error) {
     message.textContent = "Kaydedilemedi: " + error.message;
     return;
   }
 
-  vyoraBankRecord = data;
-  document.getElementById("bankName").textContent = "Banka: " + data.bank_name;
-  document.getElementById("bankHolder").textContent = data.account_holder || "Henüz eklenmedi";
-  document.getElementById("bankIban").textContent = data.iban || "Henüz eklenmedi";
-  message.textContent = "Banka bilgileri kaydedildi!";
+  await loadVyoraBank();
+  message.textContent = "Banka bilgileri kaydedildi.";
 }
 
 loadVyoraBank();
