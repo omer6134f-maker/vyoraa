@@ -158,5 +158,122 @@ async function checkAdmin() {
 
 checkAdmin();
 </script>
+  
+<section id="vyoraBank" style="display:none;background:#111827;color:white;padding:22px;margin:20px;border-radius:15px;">
+  <h2>🏦 Banka ile Bakiye Yükleme</h2>
+  <p id="bankName">Banka bilgileri yükleniyor...</p>
+  <p>Hesap Sahibi: <strong id="bankHolder">-</strong></p>
+  <p>IBAN: <strong id="bankIban" style="overflow-wrap:anywhere;">-</strong></p>
+
+  <div id="bankAdmin" style="display:none;border-top:1px solid #374151;margin-top:20px;padding-top:15px;">
+    <h3>Yönetici: Banka Bilgilerini Düzenle</h3>
+    <input id="editBankName" placeholder="Banka adı" style="width:100%;padding:12px;margin:6px 0;">
+    <input id="editBankHolder" placeholder="Hesap sahibi adı" style="width:100%;padding:12px;margin:6px 0;">
+    <input id="editBankIban" placeholder="IBAN" style="width:100%;padding:12px;margin:6px 0;">
+    <button onclick="saveVyoraBank()" style="padding:12px;width:100%;background:#7657ff;color:white;border:0;border-radius:8px;">Banka Bilgilerini Kaydet</button>
+    <p id="bankMessage"></p>
+  </div>
+</section>
+
+<script>
+let vyoraBankRecord = null;
+
+async function loadVyoraBank() {
+  const section = document.getElementById("vyoraBank");
+  if (!section || !window.supabase) return;
+
+  const { data, error } = await db
+    .from("payment_settings")
+    .select("id, bank_name, account_holder, iban")
+    .limit(1)
+    .maybeSingle();
+
+  if (error) {
+    console.error(error);
+    return;
+  }
+
+  vyoraBankRecord = data;
+  section.style.display = "block";
+
+  document.getElementById("bankName").textContent =
+    "Banka: " + (data?.bank_name || "Garanti BBVA");
+  document.getElementById("bankHolder").textContent =
+    data?.account_holder || "Yönetici tarafından eklenecek";
+  document.getElementById("bankIban").textContent =
+    data?.iban || "Henüz eklenmedi";
+
+  if (data) {
+    document.getElementById("editBankName").value = data.bank_name || "";
+    document.getElementById("editBankHolder").value = data.account_holder || "";
+    document.getElementById("editBankIban").value = data.iban || "";
+  }
+
+  const { data: userData } = await db.auth.getUser();
+  if (userData?.user) {
+    const { data: profile } = await db
+      .from("profiles")
+      .select("role")
+      .eq("user_id", userData.user.id)
+      .maybeSingle();
+
+    if (profile?.role === "admin") {
+      document.getElementById("bankAdmin").style.display = "block";
+    }
+  }
+}
+
+async function saveVyoraBank() {
+  const message = document.getElementById("bankMessage");
+  message.textContent = "Kaydediliyor...";
+
+  const { data: userData } = await db.auth.getUser();
+  if (!userData?.user) {
+    message.textContent = "Önce giriş yapmalısın.";
+    return;
+  }
+
+  const { data: profile } = await db
+    .from("profiles")
+    .select("role")
+    .eq("user_id", userData.user.id)
+    .maybeSingle();
+
+  if (profile?.role !== "admin") {
+    message.textContent = "Bu işlem için yönetici yetkisi gerekli.";
+    return;
+  }
+
+  if (!vyoraBankRecord) {
+    message.textContent = "Banka kaydı bulunamadı.";
+    return;
+  }
+
+  const { data, error } = await db
+    .from("payment_settings")
+    .update({
+      bank_name: document.getElementById("editBankName").value.trim(),
+      account_holder: document.getElementById("editBankHolder").value.trim(),
+      iban: document.getElementById("editBankIban").value.trim()
+    })
+    .eq("id", vyoraBankRecord.id)
+    .select("id, bank_name, account_holder, iban")
+    .single();
+
+  if (error) {
+    message.textContent = "Kaydedilemedi: " + error.message;
+    return;
+  }
+
+  vyoraBankRecord = data;
+  document.getElementById("bankName").textContent = "Banka: " + data.bank_name;
+  document.getElementById("bankHolder").textContent = data.account_holder || "Henüz eklenmedi";
+  document.getElementById("bankIban").textContent = data.iban || "Henüz eklenmedi";
+  message.textContent = "Banka bilgileri kaydedildi!";
+}
+
+loadVyoraBank();
+</script>
+
 </body>
 </html>
