@@ -128,5 +128,35 @@ db.auth.getSession().then(({data}) => {
   if (data.session) showDashboard();
 });
 </script>
+<div id="adminPanel" style="display:none;background:#111827;color:white;padding:25px;margin:20px;border-radius:15px;">
+  <h2>VYORA Yönetici Paneli</h2>
+  <p>Yönetici hesabına hoş geldin!</p>
+
+  <h3>Yönetim Menüsü</h3>
+  <button onclick="alert('Ödeme yönetimi henüz hazırlanıyor.')">EFT Ödemeleri</button>
+  <button onclick="alert('Müşteri yönetimi henüz hazırlanıyor.')">Müşteriler</button>
+  <button onclick="alert('Sipariş yönetimi henüz hazırlanıyor.')">Siparişler</button>
+  <button onclick="alert('Hizmet yönetimi henüz hazırlanıyor.')">Hizmetler</button>
+</div>
+
+<script>
+async function checkAdmin() {
+  const { data: { user } } = await db.auth.getUser();
+
+  if (!user) return;
+
+  const { data, error } = await db
+    .from('profiles')
+    .select('role')
+    .eq('user_id', user.id)
+    .single();
+
+  if (!error && data && data.role === 'admin') {
+    document.getElementById('adminPanel').style.display = 'block';
+  }
+}
+
+checkAdmin();
+</script>
 </body>
 </html>
