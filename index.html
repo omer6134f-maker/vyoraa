@@ -271,6 +271,18 @@ function showBalance() {
   const section = document.getElementById("balanceSection");
   section.style.display = "block";
 }
+  const { data: { user } } = await db.auth.getUser();
+
+const { data: profile } = await db
+  .from("profiles")
+  .select("payment_code")
+  .eq("user_id", user.id)
+  .single();
+
+const codeElement = document.getElementById("paymentCode");
+if (codeElement && profile) {
+  codeElement.textContent = profile.payment_code;
+}
 </script>
 </body>
 </html>
