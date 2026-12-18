@@ -187,7 +187,7 @@ async function loadVyoraBank() {
   const section = document.getElementById("vyoraBank");
   if (!section || typeof db === "undefined") return;
 
-  section.style.display = "block";
+  section.style.display = "none";
 
   const { data, error } = await db
     .from("payment_settings")
