@@ -289,11 +289,10 @@ if (codeElement && profile) {
   codeElement.textContent = profile.payment_code;
 }
 }
-</script>
 <script>
-loadServices();
+loadServices ();
+document.addEventListener("DOMContentLoaded", loadServices);
 </script>
-<script>
 async function loadServices() {
   const list = document.getElementById("serviceList");
   try {
