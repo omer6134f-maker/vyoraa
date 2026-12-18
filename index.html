@@ -202,7 +202,8 @@ async function loadVyoraBank() {
 
   vyoraBankRecord = data;
 
-  document.getElementById("bankName")."Banka: " + (data?.bank_name || "Garanti BBVA");
+  document.getElementById("bankName").textContent =
+  "Banka: " + (data?.bank_name || "Garanti BBVA");
 
   document.getElementById("bankHolder").textContent =
     data?.account_holder || "Yönetici tarafından eklenecek";
