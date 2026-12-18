@@ -195,10 +195,11 @@ async function loadVyoraBank() {
     .limit(1)
     .maybeSingle();
 
-  if (error) {
-    console.error(error);
-    return;
-  }
+if (error) {
+  document.getElementById("bankName").textContent =
+    "Hata: " + error.message;
+  return;
+}
 
   vyoraBankRecord = data;
 
