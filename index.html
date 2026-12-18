@@ -83,8 +83,11 @@
       <div class="service">📸 Instagram Hizmetleri</div>
       <div class="service">🎵 TikTok Hizmetleri</div>
       <div class="service">▶️ YouTube Hizmetleri</div>
+      
       <button onclick="showBalance()">💳 Bakiye Yükle</button>
-
+      <div id="serviceList">
+  <p>Hizmetler yükleniyor...</p>
+</div>
 <div id="balanceSection" style="display:none; margin-top:20px;">
   <h3>🏦 Banka ile Bakiye Yükleme</h3>
   <p>Ödeme Açıklama Kodunuz: <strong id="paymentCode">Yükleniyor...</strong></p>
@@ -285,6 +288,37 @@ const codeElement = document.getElementById("paymentCode");
 if (codeElement && profile) {
   codeElement.textContent = profile.payment_code;
 }
+}
+</script>
+<script>
+loadServices();
+</script>
+<script>
+async function loadServices() {
+  const list = document.getElementById("serviceList");
+  try {
+    const response = await fetch("/api/services");
+    const services = await response.json();
+
+    list.innerHTML = "";
+
+    const categories = ["Instagram", "TikTok", "YouTube"];
+
+    categories.forEach(category => {
+      const heading = document.createElement("h3");
+      heading.textContent = category + " Hizmetleri";
+      list.appendChild(heading);
+
+      services.filter(s => s.category.toLowerCase().includes(category.toLowerCase()))
+        .forEach(service => {
+          const item = document.createElement("p");
+          item.textContent = service.name + " | Fiyat: " + service.rate;
+          list.appendChild(item);
+        });
+    });
+  } catch (error) {
+    list.textContent = "Hizmetler yüklenemedi.";
+  }
 }
 </script>
 </body>
