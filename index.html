@@ -275,6 +275,7 @@ async function showBalance() {
   const { data: { user } } = await db.auth.getUser();
 
 const { data: profile } = await db
+  
   .from("profiles")
   .select("payment_code")
   .eq("user_id", user.id)
@@ -283,6 +284,7 @@ const { data: profile } = await db
 const codeElement = document.getElementById("paymentCode");
 if (codeElement && profile) {
   codeElement.textContent = profile.payment_code;
+}
 }
 </script>
 </body>
