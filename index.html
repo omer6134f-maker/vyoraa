@@ -83,9 +83,14 @@
       <div class="service">📸 Instagram Hizmetleri</div>
       <div class="service">🎵 TikTok Hizmetleri</div>
       <div class="service">▶️ YouTube Hizmetleri</div>
-      <p class="message">Hizmet siparişi ve bakiye yükleme henüz aktif değil.</p>
-      <button class="secondary" onclick="logout()">Çıkış Yap</button>
-    </div>
+      <button onclick="showBalance()">💳 Bakiye Yükle</button>
+
+<div id="balanceSection" style="display:none; margin-top:20px;">
+  <h3>🏦 Banka ile Bakiye Yükleme</h3>
+  <p id="bankName">Banka bilgileri yükleniyor...</p>
+  <p>Hesap Sahibi: <span id="bankHolder">-</span></p>
+  <p>IBAN: <span id="bankIban">-</span></p>
+</div>
   </div>
 
 <script>
